@@ -1,18 +1,40 @@
 # home
 
-개인 프로젝트 저장소입니다.
-
-## 소개
-
-> 프로젝트의 목적과 주요 기능을 여기에 작성하세요.
+주말 국내 관광지 탐색 서비스입니다. 공공 관광정보를 지역과 카테고리로 좁혀 당일치기 갈 곳을 고릅니다. 기획 내용은 [PRD.md](PRD.md)에 있습니다.
 
 ## 시작하기
 
 ```bash
 git clone https://github.com/ocean95/home.git
 cd home
+npm install
+npm run dev
 ```
+
+브라우저에서 `http://localhost:5173`을 엽니다.
+
+## 명령어
+
+| 명령어 | 설명 |
+|---|---|
+| `npm run dev` | 개발 서버 실행 |
+| `npm run build` | 배포용 파일을 `dist/`에 생성 |
+| `npm run preview` | 빌드 결과 미리 보기 |
+| `npm run lint` | 코드 검사 |
+
+## Cloudflare Pages 배포
+
+GitHub 저장소를 연결하면 `main`에 푸시할 때마다 자동으로 배포됩니다.
+
+| 설정 | 값 |
+|---|---|
+| Framework preset | `None` 또는 `Vite` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Production branch | `main` |
+| Node 버전 | `.node-version` 파일(22)을 따름 |
 
 ## 참고
 
 - 환경설정 비밀 파일(`.env` 등)과 임시 파일은 `.gitignore`로 제외되어 저장소에 올라가지 않습니다.
+- 여행지 데이터는 `src/data/spots.js`의 샘플입니다.
