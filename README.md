@@ -1,3 +1,3 @@
-# myhome
+# home
 
-myhome 프로젝트입니다.
+home 프로젝트입니다.
