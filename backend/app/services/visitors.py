@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from ..config import IP_HASH_SALT
 from ..db import get_db
 from ..models import RateEvent, Visitor, now
+from ..runtime import IS_WORKERS
 
 ADJECTIVES = ["조용한", "부지런한", "느긋한", "씩씩한", "다정한", "호기심 많은", "산뜻한", "든든한"]
 LIMITS = {"visitor": (5, 3600), "post": (1, 60), "comment": (1, 10)}  # (횟수, 초)
@@ -26,7 +27,10 @@ def new_nickname() -> str:
 def check_rate(db: Session, request: Request, action: str, visitor_id=None) -> None:
     """한도를 넘으면 429. 통과하면 기록을 추가합니다(커밋은 호출한 쪽에서)."""
     limit, seconds = LIMITS[action]
-    ip_hash = sha256(IP_HASH_SALT + (request.client.host if request.client else ""))
+    ip = request.client.host if request.client else ""
+    if IS_WORKERS:  # Cloudflare가 붙여 주는 실제 접속자 주소입니다.
+        ip = request.headers.get("cf-connecting-ip", ip)
+    ip_hash = sha256(IP_HASH_SALT + ip)
     who = RateEvent.ip_hash == ip_hash
     if visitor_id:
         who = or_(who, RateEvent.visitor_id == visitor_id)

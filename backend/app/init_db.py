@@ -2,12 +2,13 @@
 from sqlalchemy import inspect
 
 from .config import BACKEND_DIR
-from .db import engine, is_sqlite
+from .db import get_engine
 from .models import Base
 
 
 def init_db() -> str:
-    if is_sqlite:
+    engine = get_engine()
+    if engine.dialect.name == "sqlite":
         Base.metadata.create_all(engine)
         return "SQLite 테이블 준비 완료"
     existing = set(inspect(engine).get_table_names()) & set(Base.metadata.tables)

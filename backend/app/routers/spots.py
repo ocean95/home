@@ -46,8 +46,8 @@ def get_spot(id: int = Query(gt=0), db: Session = Depends(get_db)):
     if stale:
         try:
             found = tour_api.detail(spot.id, spot.content_type_id)
-        except tour_api.TourApiError:
-            pass  # 상세 수집에 실패해도 목록 정보는 보여 줍니다.
+        except tour_api.TourApiError as error:
+            print("상세 수집 실패:", error)  # 실패해도 목록 정보는 보여 줍니다.
         else:
             found["tel"] = found["tel"] or spot.tel
             for key, value in found.items():

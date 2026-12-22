@@ -68,3 +68,10 @@ dist-ssr
 # Local database
 *.db
 .pytest_cache/
+
+# Cloudflare Workers
+.wrangler/
+.dev.vars*
+python_modules/
+.venv-workers/
+backend/cloudflare/src/app/

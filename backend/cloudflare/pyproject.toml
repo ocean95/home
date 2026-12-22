@@ -1,0 +1,9 @@
+# Cloudflare Workers 배포용. 내 컴퓨터에서는 requirements.txt를 씁니다.
+[project]
+name = "korea-tour-api"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["fastapi", "sqlalchemy", "pg8000", "httpx", "python-dotenv"]
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]

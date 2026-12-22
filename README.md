@@ -15,7 +15,7 @@
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip install -r requirements-local.txt
 Copy-Item .env.example .env   # .env가 없을 때만. TOUR_API_KEY를 넣습니다.
 .\.venv\Scripts\python -m app.services.sync
 cd ..\frontend
@@ -54,9 +54,25 @@ cd backend; .\.venv\Scripts\python -m pytest -q
 cd frontend; npm run lint; npm run build
 ```
 
-## 배포 (아직 하지 않음)
+## 배포
 
-Cloudflare Pages는 Root directory를 `frontend`로 바꾸고 `VITE_API_BASE_URL`에 백엔드 주소를 넣어야 합니다. 백엔드는 Render에 올리고 `CORS_ORIGINS`에 Pages 주소를 넣습니다.
+| 부분 | 위치 |
+|---|---|
+| 화면 | Cloudflare Pages 프로젝트 `home` (Root directory `frontend`, 환경변수 `VITE_API_BASE_URL`에 Worker 주소) |
+| 백엔드 | Cloudflare Workers `korea-tour-api` (`backend/cloudflare/`) |
+| DB 연결 | Cloudflare Hyperdrive → Supabase |
+
+백엔드를 다시 올릴 때는 `uv`를 설치하고 로그인한 뒤 아래를 실행합니다. 인증키는 Worker의 Secret에 저장되어 있습니다.
+
+```powershell
+cd backend\cloudflare
+```
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = '.venv-workers'; uv run pywrangler deploy
+```
+
+알려진 한계: Workers 무료 요금제의 CPU 시간 제한 때문에, 요청이 동시에 몰리면 일부가 실패합니다. 화면은 조회를 자동으로 다시 시도합니다.
 
 ## 참고
 

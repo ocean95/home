@@ -7,14 +7,16 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from .config import CORS_ORIGINS
-from .db import engine
+from .db import get_engine
 from .init_db import init_db
 from .routers import admin, board, spots
+from .runtime import IS_WORKERS
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    print(init_db(), f"({engine.dialect.name})")
+    if not IS_WORKERS:  # 배포된 서버에서는 테이블을 만들지 않습니다.
+        print(init_db(), f"({get_engine().dialect.name})")
     yield
 
 
@@ -37,4 +39,4 @@ async def input_error(_: Request, __: RequestValidationError):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "database": engine.dialect.name}
+    return {"ok": True, "database": get_engine().dialect.name}

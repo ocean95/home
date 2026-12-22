@@ -3,13 +3,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .runtime import setting
+
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")
 
-TOUR_API_KEY = os.getenv("TOUR_API_KEY", "").strip()
-ADMIN_KEY = os.getenv("ADMIN_KEY", "").strip()
-IP_HASH_SALT = os.getenv("IP_HASH_SALT", "").strip() or "local-only-salt"
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+TOUR_API_KEY = setting("TOUR_API_KEY")
+ADMIN_KEY = setting("ADMIN_KEY")
+IP_HASH_SALT = setting("IP_HASH_SALT") or "local-only-salt"
+CORS_ORIGINS = setting("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
 
 
 def database_url() -> str:

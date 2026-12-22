@@ -1,12 +1,14 @@
 """한국관광공사 국문 관광정보 서비스(GW) 호출과 값 변환."""
 import html
+import json
 import re
 from datetime import datetime, timedelta, timezone
-from urllib.parse import unquote
+from urllib.parse import unquote, urlencode
 
 import httpx
 
 from ..config import TOUR_API_KEY
+from ..runtime import IS_WORKERS
 
 BASE = "https://apis.data.go.kr/B551011/KorService2"
 KST = timezone(timedelta(hours=9))
@@ -32,14 +34,25 @@ class TourApiError(Exception):
     """메시지에 요청 주소(인증키 포함)를 넣지 않습니다."""
 
 
+def get_json(url: str, query: dict) -> dict:
+    if not IS_WORKERS:
+        return httpx.get(url, params=query, timeout=30).json()
+    # Workers에서는 동기 httpx 요청이 응답하지 않아 런타임의 fetch를 씁니다.
+    from pyodide.ffi import run_sync
+    from workers import fetch
+
+    response = run_sync(fetch(f"{url}?{urlencode(query)}"))
+    return json.loads(run_sync(response.text()))
+
+
 def call(path: str, **params) -> tuple[list[dict], int]:
     if not TOUR_API_KEY:
         raise TourApiError("TOUR_API_KEY가 설정되지 않았어요")
     query = {"MobileOS": "WEB", "MobileApp": "home", "_type": "json", **params,
              "serviceKey": unquote(TOUR_API_KEY)}
     try:
-        data = httpx.get(f"{BASE}/{path}", params=query, timeout=30).json()
-    except (httpx.HTTPError, ValueError):
+        data = get_json(f"{BASE}/{path}", query)
+    except Exception:  # 오류 내용에 인증키가 든 주소가 있어 그대로 남기지 않습니다.
         raise TourApiError("관광정보 API에 연결하지 못했어요") from None
     header = data.get("response", {}).get("header", {})
     if header.get("resultCode") != "0000":

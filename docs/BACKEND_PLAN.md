@@ -167,7 +167,7 @@ backend/
     services/        # tour_api.py, sync.py, rate_limit.py, nickname.py
   migrations/        # Alembic
   tests/
-  requirements.txt
+  requirements-local.txt
   .env.example
 ```
 
