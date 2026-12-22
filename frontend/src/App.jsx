@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES, REGIONS, SPOTS } from './data/spots'
-import { useSpot, useSpotList } from './data/useTour'
+import { useSpot, useSpotList } from './api/useTour'
+import Board from './board/Board'
+import RelatedPosts from './board/RelatedPosts'
 import Chips from './components/Chips'
 import SpotCard from './components/SpotCard'
 import SpotDetail from './components/SpotDetail'
 import EmptyState from './components/EmptyState'
 
-function readSpotId() {
-  const m = window.location.hash.match(/^#\/spot\/(\d+)$/)
+function readSpotId(hash) {
+  const m = hash.match(/^#\/spot\/(\d+)$/)
   return m ? Number(m[1]) : null
 }
 
@@ -15,12 +17,14 @@ export default function App() {
   const [region, setRegion] = useState('전체')
   const [cat, setCat] = useState('전체')
   const [page, setPage] = useState(1)
-  const [spotId, setSpotId] = useState(readSpotId)
+  const [hash, setHash] = useState(window.location.hash)
+  const spotId = readSpotId(hash)
+  const onBoard = hash.startsWith('#/board')
   const list = useSpotList(region, cat, page)
 
   useEffect(() => {
     const onHash = () => {
-      setSpotId(readSpotId())
+      setHash(window.location.hash)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
@@ -56,8 +60,18 @@ export default function App() {
           </div>
         </header>
 
-        {spot ? (
-          <SpotDetail spot={spot} others={others} sample={isSample} onBack={back} onOpen={openSpot} />
+        <nav className="tabs" aria-label="메뉴">
+          <a href="#/" aria-current={onBoard ? undefined : 'page'}>여행지</a>
+          <a href="#/board" aria-current={onBoard ? 'page' : undefined}>게시판</a>
+        </nav>
+
+        {onBoard ? (
+          <Board hash={hash} />
+        ) : spot ? (
+          <>
+            <SpotDetail spot={spot} others={others} sample={isSample} onBack={back} onOpen={openSpot} />
+            {!isSample && <RelatedPosts key={spot.id} spot={spot} />}
+          </>
         ) : spotId !== null && !isSample ? (
           <main className="list">
             <div>

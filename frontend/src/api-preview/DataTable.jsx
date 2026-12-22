@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES, REGIONS } from '../data/spots'
-import { useSpotList } from '../data/useTour'
+import { useSpotList } from '../api/useTour'
 import Chips from '../components/Chips'
 
 const COLUMNS = ['id', 'name', 'region', 'place', 'cat', 'desc', 'image', 'imageType']

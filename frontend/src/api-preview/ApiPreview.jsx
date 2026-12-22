@@ -305,8 +305,8 @@ export default function ApiPreview() {
         <section className="panel">
           <h2>서비스에 연결할 때 주의</h2>
           <p>
-            React 코드나 <code>VITE_</code> 환경변수에 넣은 키는 방문자에게 그대로 보입니다. 공개 배포에서는 Cloudflare
-            Pages Functions 같은 서버 쪽에 키를 두고 중계하는 방식을 권합니다.
+            React 코드나 <code>VITE_</code> 환경변수에 넣은 키는 방문자에게 그대로 보입니다. 공개 배포에서는 이
+            프로젝트처럼 FastAPI 백엔드에 키를 두고 중계하세요.
           </p>
         </section>
       </div>

@@ -103,6 +103,30 @@ h1, h2, h3, p { margin: 0; }
 .pre-line { white-space: pre-line; }
 .detail a { overflow-wrap: anywhere; color: var(--green); }
 
+/* 메뉴 · 게시판 */
+.tabs { display: flex; gap: 12px; }
+.tabs a {
+  min-height: 44px; display: flex; align-items: center; padding: 0 20px; border-radius: 8px;
+  border: 2px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; font-weight: 500;
+}
+.tabs a[aria-current='page'] { background: var(--yellow); border-color: var(--ink); font-weight: 700; }
+.board { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.box {
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none;
+}
+.box h2, .box h3 { font-size: 20px; }
+.pre-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.form input, .form textarea {
+  width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 8px; font: inherit; font-weight: 400;
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row a.btn-primary, .row a.btn-outline { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.error { color: #a12a12; }
+
 /* 빈 결과 */
 .empty {
   background: #fff; border: 2px dashed var(--brown); border-radius: 12px; padding: 56px 24px;

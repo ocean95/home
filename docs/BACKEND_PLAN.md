@@ -171,6 +171,12 @@ backend/
   .env.example
 ```
 
+### 구현하면서 바꾼 점
+
+- 마이그레이션 도구(Alembic) 대신 `backend/sql/schema.sql`로 테이블을 만든다.
+- 동기화는 `areaBasedSyncList2` 대신 전체 목록을 다시 받는다. 30회 안팎이라 한도 안이고 더 단순하다.
+- 화면 파일은 `frontend/`에 둔다. 하루 한 번 자동 동기화(GitHub Actions)는 배포 때 추가한다.
+
 ## 11. 작업 순서
 
 | 단계 | 내용 | 완료 기준 |
