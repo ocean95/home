@@ -2,6 +2,7 @@ export const REGIONS = ['전체', '수도권', '강원', '충청', '전라', '�
 export const CATEGORIES = ['전체', '자연', '바다', '역사·문화', '체험', '먹거리']
 
 export const CATEGORY_STYLE = {
+  '관광지': { bg: '#DDE0D8', fg: '#3F443A', icon: 'M24 44 C14 32 10 26 10 19 a14 14 0 0 1 28 0 C38 26 34 32 24 44 Z M24 14 a5 5 0 1 0 0.01 0' },
   '자연': { bg: '#CFE3D3', fg: '#1F5B3E', icon: 'M4 38 L18 14 L26 26 L32 18 L44 38 Z' },
   '바다': { bg: '#CBE0EA', fg: '#1F4F6B', icon: 'M4 30 q5 -6 10 0 t10 0 t10 0 t10 0 M4 38 q5 -6 10 0 t10 0 t10 0 t10 0 M36 14 a5 5 0 1 0 0.01 0' },
   '역사·문화': { bg: '#E6D6C3', fg: '#5B3A29', icon: 'M4 20 Q24 14 44 20 L40 26 L8 26 Z M12 26 V38 M36 26 V38 M8 38 H40' },

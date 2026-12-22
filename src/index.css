@@ -98,6 +98,11 @@ h1, h2, h3, p { margin: 0; }
 .cover-detail svg { width: 110px; height: 110px; stroke-width: 2; }
 .cover-detail span { font-size: 14px; }
 
+.cover-photo { overflow: hidden; position: relative; background: #dde0d8; }
+.cover-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pre-line { white-space: pre-line; }
+.detail a { overflow-wrap: anywhere; color: var(--green); }
+
 /* 빈 결과 */
 .empty {
   background: #fff; border: 2px dashed var(--brown); border-radius: 12px; padding: 56px 24px;

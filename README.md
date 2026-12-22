@@ -13,6 +13,13 @@ npm run dev
 
 브라우저에서 `http://localhost:5173`을 엽니다.
 
+## 관광정보 API 설정
+
+목록과 상세는 한국관광공사 국문 관광정보 서비스(GW)를 서버에서 중계해 가져옵니다. 키가 없으면 샘플 데이터를 보여 줍니다.
+
+- 로컬: `.env.example`을 `.env.local`로 복사하고 `TOUR_API_KEY`에 일반 인증키(Decoding)를 넣습니다.
+- Cloudflare Pages: 프로젝트 설정의 변수에 `TOUR_API_KEY`를 Secret으로 추가하고 다시 배포합니다.
+
 ## 명령어
 
 | 명령어 | 설명 |
@@ -37,4 +44,4 @@ GitHub 저장소를 연결하면 `main`에 푸시할 때마다 자동으로 배�
 ## 참고
 
 - 환경설정 비밀 파일(`.env` 등)과 임시 파일은 `.gitignore`로 제외되어 저장소에 올라가지 않습니다.
-- 여행지 데이터는 `src/data/spots.js`의 샘플입니다.
+- `src/data/spots.js`의 샘플은 API를 쓸 수 없을 때의 대체 데이터입니다.

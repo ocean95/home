@@ -1,35 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CATEGORIES, REGIONS, SPOTS } from './data/spots'
+import { useSpot, useSpotList } from './data/useTour'
 import Chips from './components/Chips'
 import SpotCard from './components/SpotCard'
 import SpotDetail from './components/SpotDetail'
 import EmptyState from './components/EmptyState'
-
-const MOBILE_QUERY = '(max-width: 639px)'
-const MOBILE_FIRST_PAGE = 6
 
 function readSpotId() {
   const m = window.location.hash.match(/^#\/spot\/(\d+)$/)
   return m ? Number(m[1]) : null
 }
 
-function useIsMobile() {
-  const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(MOBILE_QUERY)
-    const onChange = (e) => setMobile(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return mobile
-}
-
 export default function App() {
   const [region, setRegion] = useState('전체')
   const [cat, setCat] = useState('전체')
-  const [showAll, setShowAll] = useState(false)
+  const [page, setPage] = useState(1)
   const [spotId, setSpotId] = useState(readSpotId)
-  const isMobile = useIsMobile()
+  const list = useSpotList(region, cat, page)
 
   useEffect(() => {
     const onHash = () => {
@@ -41,17 +28,23 @@ export default function App() {
   }, [])
 
   const filtered = region !== '전체' || cat !== '전체'
-  const results = useMemo(
-    () => SPOTS.filter((s) => (region === '전체' || s.region === region) && (cat === '전체' || s.cat === cat)),
-    [region, cat],
-  )
-  const limited = isMobile && !showAll && !filtered
-  const visible = limited ? results.slice(0, MOBILE_FIRST_PAGE) : results
-
+  // API를 쓸 수 없으면(키 미설정, 오류) 샘플 데이터로 보여 줍니다.
+  const sample = !list.loading && list.error !== '' && list.items.length === 0
+  const results = sample
+    ? SPOTS.filter((s) => (region === '전체' || s.region === region) && (cat === '전체' || s.cat === cat))
+    : list.items
+  const total = sample ? results.length : list.total
+  const firstLoad = list.loading && page === 1
   const openSpot = (id) => { window.location.hash = `/spot/${id}` }
   const back = () => { window.location.hash = '' }
-  const reset = () => { setRegion('전체'); setCat('전체'); setShowAll(false) }
-  const spot = SPOTS.find((s) => s.id === spotId)
+  const reset = () => { setRegion('전체'); setCat('전체'); setPage(1) }
+  const changeRegion = (value) => { setRegion(value); setPage(1) }
+  const changeCat = (value) => { setCat(value); setPage(1) }
+  // 1000 미만은 샘플 데이터의 번호입니다.
+  const isSample = spotId !== null && spotId < 1000
+  const remote = useSpot(spotId, !isSample)
+  const spot = isSample ? SPOTS.find((s) => s.id === spotId) : remote.spot
+  const others = spot ? (isSample ? SPOTS : list.items).filter((s) => s.region === spot.region && s.id !== spot.id).slice(0, 3) : []
 
   return (
     <div className="page">
@@ -64,28 +57,39 @@ export default function App() {
         </header>
 
         {spot ? (
-          <SpotDetail spot={spot} onBack={back} onOpen={openSpot} />
+          <SpotDetail spot={spot} others={others} sample={isSample} onBack={back} onOpen={openSpot} />
+        ) : spotId !== null && !isSample ? (
+          <main className="list">
+            <div>
+              <button type="button" className="btn-outline" onClick={back}>목록으로 돌아가기</button>
+            </div>
+            <p role="status">{remote.error || '여행지 정보를 불러오는 중이에요.'}</p>
+          </main>
         ) : (
           <main className="list">
             <div className="filters">
-              <Chips label="지역" options={REGIONS} value={region} onChange={setRegion} />
-              <Chips label="카테고리" options={CATEGORIES} value={cat} onChange={setCat} />
+              <Chips label="지역" options={REGIONS} value={region} onChange={changeRegion} />
+              <Chips label="카테고리" options={CATEGORIES} value={cat} onChange={changeCat} />
             </div>
             <div className="result-bar">
-              <p aria-live="polite">{results.length}곳의 여행지</p>
+              <p aria-live="polite">{firstLoad ? '여행지를 불러오는 중…' : `${total.toLocaleString('ko-KR')}곳의 여행지`}</p>
               {filtered && <button type="button" className="btn-outline" onClick={reset}>필터 초기화</button>}
             </div>
-            {results.length === 0 ? (
+            {sample && <p className="note">실시간 정보를 불러오지 못해 샘플 데이터를 보여 드려요. ({list.error})</p>}
+            {firstLoad ? null : results.length === 0 ? (
               <EmptyState onReset={reset} />
             ) : (
               <div className="grid">
-                {visible.map((s) => <SpotCard key={s.id} spot={s} onOpen={openSpot} />)}
+                {results.map((s) => <SpotCard key={s.id} spot={s} onOpen={openSpot} />)}
               </div>
             )}
-            {limited && results.length > visible.length && (
-              <button type="button" className="btn-more" onClick={() => setShowAll(true)}>여행지 더 보기</button>
+            {!sample && !firstLoad && list.error && <p className="note">더 불러오지 못했어요. ({list.error})</p>}
+            {!sample && !firstLoad && list.hasMore && (
+              <button type="button" className="btn-more" disabled={list.loading} onClick={() => setPage(list.error ? 1 : page + 1)}>
+                {list.loading ? '불러오는 중…' : list.error ? '처음부터 다시 불러오기' : '여행지 더 보기'}
+              </button>
             )}
-            <p className="note">샘플 데이터예요. 카드를 누르면 상세 화면이 열려요.</p>
+            {!sample && !firstLoad && <p className="note">자료 · 사진: 한국관광공사 (공공데이터포털)</p>}
           </main>
         )}
       </div>
